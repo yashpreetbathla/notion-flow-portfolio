@@ -124,6 +124,17 @@ export const achievements: Achievement[] = [
 
 export const projects: Project[] = [
   {
+    id: "10",
+    title: "PG X-Ray",
+    description:
+      "See what every SQL statement does inside Postgres. A real Postgres compiled to WebAssembly runs in your browser, and an animated guided tour shows the 8 KB heap page, each tuple's xmin/xmax, HOT chains, btree entries, the visibility map and the exact WAL records every statement writes. No server, no install.",
+    technologies: ["PostgreSQL", "PGlite (WASM)", "React", "TypeScript", "Framer Motion"],
+    imageUrl: "",
+    liveUrl: "https://yashpreetbathla.github.io/pg-xray/",
+    githubUrl: "https://github.com/yashpreetbathla/pg-xray",
+    featured: true,
+  },
+  {
     id: "8",
     title: "UI Sheet",
     description:

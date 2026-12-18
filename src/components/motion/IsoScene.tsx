@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-export type IsoVariant = "sheet" | "bridge" | "ink" | "judge" | "split" | "network";
+export type IsoVariant = "sheet" | "bridge" | "ink" | "judge" | "split" | "network" | "heap";
 
 /* ------------------------------------------------------------------
    Math helpers
@@ -489,7 +489,76 @@ const network: Scene = {
   },
 };
 
-const SCENES: Record<IsoVariant, Scene> = { sheet, bridge, ink, judge, split, network };
+/**
+ * PG X-Ray — an 8 KB heap page: line pointers grow from the left, tuples drop in
+ * from the right, then an UPDATE kills one version and a lemon HOT version lands.
+ * Every change emits a WAL record that slides out along the front.
+ */
+const heap: Scene = {
+  period: 10,
+  staticT: 6.4,
+  bounds: { u0: -0.2, u1: 7.4, v0: -0.1, v1: 2.6, z0: 0, z1: 2.2 },
+  draw(g, t) {
+    const reset = 1 - smoothstep(8.8, 9.6, t);
+    const D = 1.5, TW = 0.72, step = 0.85, floorZ = 0.16;
+    // page slab + header
+    g.box(-0.1, 0, 0, 7.4, D, floorZ, { lum: 0.11 });
+    g.box(0.05, 0.1, floorZ, 0.4, D - 0.2, 0.3, { lum: 0.24 });
+
+    // events: 5 inserts, then 1 HOT update
+    const at = [0.6, 1.3, 2.0, 2.7, 3.4, 4.8];
+    const arrive = (i: number) => easeOutCubic((t - at[i]) / 0.55) * reset;
+
+    // line pointers (one per tuple version)
+    for (let i = 0; i < at.length; i++) {
+      const a = arrive(i);
+      if (a <= 0.01) continue;
+      g.box(0.6 + i * 0.17, 0.15, floorZ, 0.11, D - 0.3, 0.42 * a, {
+        lum: 0.32,
+        mix: i === 5 ? a * 0.8 : 0,
+      });
+    }
+
+    // tuples: newest at the low end, so draw left (newest) to right (oldest)
+    const dead = smoothstep(at[5], at[5] + 0.5, t) * reset;
+    for (let i = at.length - 1; i >= 0; i--) {
+      const a = arrive(i);
+      if (a <= 0.01) continue;
+      const u = 7.2 - (i + 1) * step;
+      const drop = (1 - a) * 1.6;
+      const hot = i === 5;
+      const old = i === 1;
+      g.box(u, 0.1, floorZ + drop, TW, D - 0.2, 0.62, {
+        lum: old ? lerp(0.36, 0.14, dead) : 0.36,
+        mix: hot ? lerp(1, 0.55, smoothstep(at[5] + 0.6, at[5] + 2.2, t)) : 0,
+        alpha: (old ? lerp(1, 0.55, dead) : 1) * clamp(a * 2),
+        edge: old ? lerp(0.2, 0.08, dead) : 0.2,
+      });
+    }
+
+    // HOT chain: dashed link from the old version to its successor
+    if (dead > 0.02) {
+      const from: V3 = [7.2 - 2 * step + TW / 2, D / 2, floorZ + 0.62 + 0.05];
+      const to: V3 = [7.2 - 6 * step + TW / 2, D / 2, floorZ + 0.62 + 0.05];
+      const mid: V3 = [(from[0] + to[0]) / 2, D / 2, 1.85];
+      g.line([from, mid, to], { color: LEMON, alpha: 0.55 * dead, dash: [3, 4], offset: -t * 14 });
+    }
+
+    // WAL records sliding out along the front edge
+    for (let i = 0; i < at.length; i++) {
+      const k = (t - at[i]) / 3.2;
+      if (k < 0 || k > 1) continue;
+      const u = lerp(7.2 - (i + 1) * step, 7.0, easeOutCubic(k));
+      g.box(u, 2.0, 0.02, 0.36, 0.36, 0.08, {
+        lum: 0.3,
+        mix: (i === 5 ? 1 : 0.6) * (1 - k),
+        alpha: (1 - smoothstep(0.7, 1, k)) * reset,
+      });
+    }
+  },
+};
+
+const SCENES: Record<IsoVariant, Scene> = { sheet, bridge, ink, judge, split, network, heap };
 
 /* ------------------------------------------------------------------
    Component

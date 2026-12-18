@@ -4,7 +4,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { projects, personalInfo, type Project } from "@/data/portfolioData";
 import { Cell, CellText, type CellProject } from "@/components/projects/ProjectCell";
 
-type Variant = "sheet" | "bridge" | "ink" | "judge";
+type Variant = "sheet" | "bridge" | "ink" | "judge" | "heap";
 
 const find = (re: RegExp, exclude?: RegExp): Project | undefined =>
   projects.find((p) => re.test(p.title) && !(exclude && exclude.test(p.title)));
@@ -28,6 +28,7 @@ function single(p: Project | undefined): CellProject | null {
   };
 }
 
+const pgxray = single(find(/pg x-ray/i));
 const uiSheet = single(find(/ui sheet/i));
 const bridge = single(find(/mcp|accessibility/i));
 const ink = single(find(/inklayer/i));
@@ -66,15 +67,22 @@ function WideCell({
   variant,
   index,
   sceneFirst = false,
+  full = false,
 }: {
   project: CellProject | null;
   variant: Variant;
   index: number;
   sceneFirst?: boolean;
+  /** span all three columns (the featured project) */
+  full?: boolean;
 }) {
   if (!project) return null;
   return (
-    <Cell index={index} label={project.title} className="lg:col-span-2 lg:min-h-[26rem]">
+    <Cell
+      index={index}
+      label={project.title}
+      className={full ? "lg:col-span-3 lg:min-h-[28rem]" : "lg:col-span-2 lg:min-h-[26rem]"}
+    >
       <div className="grid h-full gap-8 lg:grid-cols-[5fr_7fr] lg:gap-10">
         <div className={sceneFirst ? "lg:order-2" : undefined}>
           <CellText project={project} clamp="line-clamp-5" />
@@ -94,6 +102,7 @@ function WideCell({
 }
 
 const repoListing = [
+  ["pg-xray", "TypeScript"],
   ["frontend-interview-prep", "TypeScript"],
   ["mcp-accessibility-bridge", "TypeScript"],
   ["InkLayer", "JavaScript"],
@@ -157,11 +166,12 @@ export function Projects() {
       </Reveal>
 
       <div className="hairline lg:grid-cols-3">
-        <WideCell project={uiSheet} variant="sheet" index={0} />
-        <NarrowCell project={bridge} variant="bridge" index={1} />
-        <NarrowCell project={ink} variant="ink" index={2} />
-        <WideCell project={cypress} variant="judge" index={3} sceneFirst />
-        <GithubCell index={4} />
+        <WideCell project={pgxray} variant="heap" index={0} full />
+        <WideCell project={uiSheet} variant="sheet" index={1} />
+        <NarrowCell project={bridge} variant="bridge" index={2} />
+        <NarrowCell project={ink} variant="ink" index={3} />
+        <WideCell project={cypress} variant="judge" index={4} sceneFirst />
+        <GithubCell index={5} />
       </div>
     </section>
   );
