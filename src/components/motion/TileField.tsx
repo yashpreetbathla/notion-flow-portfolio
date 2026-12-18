@@ -30,8 +30,16 @@ const AMBIENT_SPEED = 420;
 const AMBIENT_POWER = 0.35;
 const GLOW_DECAY = 1.1; // seconds for glow 1 -> 0
 const SHRINK = 0.3;
-const CURSOR_RADIUS = 2.2; // pitches
-const CURSOR_BRIGHT = 0.12;
+const CURSOR_RADIUS = 3; // pitches
+const CURSOR_BRIGHT = 0.3;
+const CURSOR_TINT = 0.6; // how far hovered tiles lean toward the lemon accent
+const HOVER_LIFT = 0.08; // tile under the pointer pops by 8%
+const TRAIL_SPEED = 320; // px/s, soft ripple left when the pointer crosses into a new tile
+const TRAIL_POWER = 0.22;
+const CLICK_POWER = 1.4;
+const ECHO_SPEED = 380; // slower second ring after a click
+const ECHO_POWER = 0.5;
+const ECHO_DELAY = 0.12; // s
 const CLEAR_PAD = 1.8; // pitches
 const SHAPE_TICK = 0.25;
 
@@ -192,6 +200,8 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
     let py = 0;
     let pInside = false;
     let spotAlpha = 0;
+    let hoverTile = -1; // tile index under the pointer this frame
+    let prevHover = -1;
 
     const ripples = new Float32Array(MAX_RIPPLES * RP_STRIDE);
 
@@ -361,7 +371,7 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
 
     /* ---------------- ripples ---------------- */
 
-    function addRipple(x: number, y: number, speed: number, power: number, shuffle: boolean) {
+    function addRipple(x: number, y: number, speed: number, power: number, shuffle: boolean, delay = 0) {
       // reuse a dead slot, otherwise the oldest
       let slot = -1;
       let oldest = Infinity;
@@ -381,7 +391,7 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
       const o = slot * RP_STRIDE;
       ripples[o + RP_X] = x;
       ripples[o + RP_Y] = y;
-      ripples[o + RP_T0] = time;
+      ripples[o + RP_T0] = time + delay;
       ripples[o + RP_SPEED] = speed;
       ripples[o + RP_POWER] = power;
       ripples[o + RP_PREV] = -1;
@@ -440,6 +450,7 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
       }
 
       const breathe = 0.3 + 0.04 * Math.sin(time * 0.9);
+      hoverTile = -1;
 
       for (let i = 0; i < f.n; i++) {
         const x = f.cx[i];
@@ -486,6 +497,10 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
             prox = prox * prox * (3 - 2 * prox);
             quad = dy < 0 ? (dx < 0 ? 0 : 1) : dx < 0 ? 3 : 2;
           }
+          if (Math.abs(dx) <= half && Math.abs(dy) <= half) {
+            hoverTile = i;
+            scale *= 1 + HOVER_LIFT;
+          }
         }
 
         // radii lerp
@@ -509,8 +524,8 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
           lum = (animate ? breathe : 0.3) + glow * 0.45 + prox * CURSOR_BRIGHT;
           mix = 1;
         } else {
-          lum = f.lum[i] + glow * 0.45 + prox * CURSOR_BRIGHT;
-          mix = glow * 1.2 + prox * 0.25;
+          lum = f.lum[i] + glow * 0.45 + prox * CURSOR_BRIGHT + (i === hoverTile ? 0.18 : 0);
+          mix = glow * 1.2 + prox * CURSOR_TINT + (i === hoverTile ? 0.3 : 0);
         }
         if (lum > 1) lum = 1;
         if (mix > 1) mix = 1;
@@ -528,6 +543,12 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
           ctx!.rect(x - hs, y - hs, s, s);
         }
         ctx!.fill();
+      }
+
+      // crossing into a new tile leaves a soft ripple trail
+      if (animate && hoverTile !== prevHover) {
+        if (hoverTile >= 0) addRipple(f.cx[hoverTile], f.cy[hoverTile], TRAIL_SPEED, TRAIL_POWER, false);
+        prevHover = hoverTile;
       }
 
       // record ripple radii for "ring passed" detection next frame
@@ -560,7 +581,26 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
       pClientY = e.clientY;
       pHas = true;
       updatePointerLocal();
-      if (pInside) addRipple(px, py, CLICK_SPEED, 1, true);
+      if (!pInside) return;
+      addRipple(px, py, CLICK_SPEED, CLICK_POWER, true);
+      addRipple(px, py, ECHO_SPEED, ECHO_POWER, false, ECHO_DELAY);
+      // the clicked tile flips shape and flashes straight away
+      const f = field;
+      if (f) {
+        let best = -1;
+        let bestD = Infinity;
+        for (let i = 0; i < f.n; i++) {
+          const d = (f.cx[i] - px) ** 2 + (f.cy[i] - py) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            best = i;
+          }
+        }
+        if (best >= 0 && bestD <= (f.pitch * 0.75) ** 2) {
+          pickShape(f, best, Math.random());
+          f.glow[best] = 1.5;
+        }
+      }
     };
     const onLeave = () => {
       pInside = false;
