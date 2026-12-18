@@ -1,5 +1,6 @@
 import clickhouse from "@/assets/logos/clickhouse.svg?raw";
 import tessell from "@/assets/logos/tessell.svg?raw";
+import yugabyte from "@/assets/logos/yugabyte.svg?raw";
 import microsoft from "@/assets/logos/microsoft.svg?raw";
 import amazon from "@/assets/logos/amazon.svg?raw";
 import sharechat from "@/assets/logos/sharechat.svg?raw";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils";
 const LOGOS: Record<string, { svg: string; aspect: number; boost?: number }> = {
   clickhouse: { svg: clickhouse, aspect: 124.3 / 20.4, boost: 1.12 },
   tessell: { svg: tessell, aspect: 95 / 20 },
+  yugabyte: { svg: yugabyte, aspect: 166 / 22 },
   microsoft: { svg: microsoft, aspect: 337.6 / 72 },
   amazon: { svg: amazon, aspect: 603 / 182 },
   // big icon + light wordmark reads small, so nudge it up
