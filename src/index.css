@@ -2,108 +2,246 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide default cursor only on precise-pointer (mouse) devices so the custom cursor takes over.
-   Touch / stylus-only devices keep their native cursor behaviour. */
-@media (pointer: fine) and (hover: hover) {
-  * {
-    cursor: none !important;
-  }
-}
-
+/* ------------------------------------------------------------------
+   Design tokens — dark, flat, terminal aesthetic.
+   ------------------------------------------------------------------ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    color-scheme: dark;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --ground: #000000;
+    --well: #181816;
+    --panel: #1f201c;
+    --rule: #30312b;
+    --rule-strong: #46463e;
+    --bone: #f0f1e9;
+    --dim: #a0a196;
+    --faint: #88897f;
+    --remote: #fbffc9;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* shadcn variables (toasts etc.) mapped onto the same palette */
+    --background: 0 0% 0%;
+    --foreground: 66 21% 93%;
+    --card: 0 0% 0%;
+    --card-foreground: 66 21% 93%;
+    --popover: 60 5% 9%;
+    --popover-foreground: 66 21% 93%;
+    --primary: 66 100% 89%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 70 6% 12%;
+    --secondary-foreground: 66 21% 93%;
+    --muted: 70 6% 12%;
+    --muted-foreground: 64 5% 61%;
+    --accent: 70 6% 12%;
+    --accent-foreground: 66 21% 93%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 66 21% 93%;
+    --border: 69 6% 18%;
+    --input: 69 6% 18%;
+    --ring: 66 100% 89%;
+    --radius: 0rem;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground;
+  html {
+    background: var(--ground);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  body {
+    @apply bg-ground text-dim font-sans;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-bone;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--remote);
+    color: #000;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--remote);
+    outline-offset: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Shared building blocks
+   ------------------------------------------------------------------ */
+@layer components {
+  /* Full-bleed page gutter */
+  .shell {
+    padding-inline: clamp(1.5rem, 8vw, 7.5rem);
+  }
+
+  /* Type scale */
+  .t-hero {
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.055em;
+  }
+  @media (min-width: 640px) {
+    .t-hero { font-size: 3.5rem; }
+  }
+  @media (min-width: 1536px) {
+    .t-hero { font-size: 4rem; }
+  }
+
+  .t-h2 {
+    font-size: 1.875rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+  }
+  @media (min-width: 640px) {
+    .t-h2 { font-size: 2.5rem; }
+  }
+
+  .t-h3 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  @media (min-width: 640px) {
+    .t-h3 { font-size: 1.5rem; }
+  }
+
+  .t-h4 {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  @media (min-width: 640px) {
+    .t-h4 { font-size: 1.25rem; }
+  }
+
+  .t-lede { font-size: 1rem; line-height: 1.2; }
+  .t-small { font-size: 0.875rem; line-height: 1.45; }
+  .t-caption { font-size: 0.8125rem; line-height: 1.2; }
+  .t-label {
+    @apply font-mono text-faint;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  /* Section rhythm */
+  .section {
+    @apply pt-24 sm:pt-28;
+  }
+  .section-title {
+    @apply t-h2 mb-10 sm:mb-12 max-w-[44rem];
+  }
+
+  /* Buttons — square, 46px */
+  .btn {
+    @apply inline-flex h-[46px] items-center justify-center gap-2 px-5 font-medium press;
+    font-size: 0.9375rem;
+  }
+  .btn-primary {
+    @apply btn bg-remote text-ground hover:opacity-90;
+  }
+  .btn-secondary {
+    @apply btn border border-rule-strong text-dim hover:border-faint hover:text-bone;
+  }
+
+  /* Tactile press feedback */
+  .press {
+    transition-property: transform, color, background-color, border-color, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+
+  /* Inline links */
+  .link {
+    @apply text-bone underline decoration-rule-strong underline-offset-4 hover:decoration-bone;
+    transition: text-decoration-color 150ms var(--ease-out);
+  }
+
+  /* Hairline grid: 1px gap shows the rule colour through */
+  .hairline {
+    @apply grid gap-px border border-rule bg-rule;
+  }
+  .hairline > * {
+    @apply bg-ground;
+  }
+
+  /* Terminal window chrome */
+  .term {
+    @apply border border-rule-strong bg-ground font-mono;
+    font-size: 0.78125rem;
+    line-height: 1.5;
+  }
+  .term-bar {
+    @apply flex items-center gap-1.5 border-b border-rule px-3 py-2.5;
+  }
+  .term-dot {
+    @apply size-2 bg-rule-strong;
+  }
+
+  /* Command well */
+  .well {
+    @apply flex h-[46px] items-center gap-3 border border-rule bg-well px-4 font-mono text-bone;
+    font-size: 0.8125rem;
+  }
+
+  /* Blinking block cursor */
+  .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    transform: translateY(0.2em);
+    background: rgb(240 241 233 / 0.8);
+    animation: term-blink 1s steps(1) infinite;
+  }
+
+  /* Re-keyed panels crossfade in */
+  .step-in {
+    animation: step-in 240ms var(--ease-out);
+  }
+
+  /* 0fr → 1fr height animation */
+  .grid-rows-anim {
+    display: grid;
+    transition: grid-template-rows 300ms var(--ease-out);
+  }
+}
+
+@keyframes term-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes step-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .press:active { transform: none; opacity: 0.8; }
+  .caret { animation: none; }
+  .step-in { animation: none; }
 }

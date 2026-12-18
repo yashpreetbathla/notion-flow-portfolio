@@ -1,17 +1,21 @@
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
-/** Thin progress bar pinned to the very top of the viewport. */
+/** 1px lemon progress line pinned to the very top of the viewport. */
 export function ScrollProgress() {
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
+    stiffness: 140,
     damping: 30,
     restDelta: 0.001,
   });
 
+  if (reduce) return null;
+
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[100000] bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"
+      aria-hidden
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-remote"
       style={{ scaleX }}
     />
   );

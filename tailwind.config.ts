@@ -18,7 +18,22 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['Satoshi', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+			},
+			transitionTimingFunction: {
+				out: 'cubic-bezier(0.23, 1, 0.32, 1)',
+			},
 			colors: {
+				ground: '#000000',
+				well: '#181816',
+				panel: '#1f201c',
+				rule: { DEFAULT: '#30312b', strong: '#46463e' },
+				bone: '#f0f1e9',
+				dim: '#a0a196',
+				faint: '#88897f',
+				remote: '#fbffc9',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

@@ -22,15 +22,15 @@ export const ViewCounter: React.FC = () => {
 
   if (isLoading) {
     return (
-      <span className="text-sm text-gray-600 dark:text-gray-400">
-        <span className="animate-pulse">Loading...</span>
+      <span className="font-mono tabular-nums text-faint" aria-busy="true">
+        ···
       </span>
     );
   }
 
   return (
-    <div className="text-sm text-gray-600 dark:text-gray-400">
-      <span className="font-medium">Views:</span> {views.toLocaleString()}
-    </div>
+    <span className="font-mono tabular-nums">
+      {views.toLocaleString()} views
+    </span>
   );
 };

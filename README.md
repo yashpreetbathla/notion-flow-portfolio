@@ -9,8 +9,7 @@ My personal portfolio built with React, TypeScript, and Tailwind CSS. Live at [y
 | **UI Sheet** | The Striver's sheet for frontend engineers — 100+ JS, React, HTML/CSS & System Design interview questions with cheat sheets and progress tracking | [uisheet.com](https://uisheet.com) |
 | **MCP Accessibility Bridge** | Open-source MCP server connecting Claude Desktop to Chrome via CDP for AI-powered selector generation | [npm](https://www.npmjs.com/package/mcp-accessibility-bridge) |
 | **InkLayer** | Chrome Extension for freehand annotation on any webpage with screenshot export | [GitHub](https://github.com/yashpreetbathla/InkLayer) |
-| **DevTinder** | Real-time developer networking platform with Tinder-style swiping and Socket.IO messaging | [GitHub](https://github.com/yashpreetbathla/devTinder-web) |
-| **SplitUp** | Full-featured expense tracking and bill-splitting app with real-time balance summaries | [GitHub](https://github.com/yashpreetbathla/splitUp-web) |
+| **Cypress MCP** | MCP server that lets AI agents run Cypress tests, write specs, snapshot pages via the accessibility tree and automate browsers | [GitHub](https://github.com/yashpreetbathla/cypress-mcp) |
 
 ## 🛠️ Tech Stack
 

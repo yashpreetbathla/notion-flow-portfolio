@@ -1,201 +1,319 @@
-import React, { useRef } from "react";
-import { ArrowDown, ExternalLink } from "lucide-react";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { CompanyLogo } from "@/components/CompanyLogo";
+import { ArrowDown, Check, Copy, Github, Linkedin, MapPin, Twitter } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { personalInfo } from "../data/portfolioData";
-import { BackForthTyping } from "./BackForthTyping";
-import profileImage from "../assets/CAM00614_Original.jpeg";
 import { ViewIndicator } from "./ViewIndicator";
+import { scrollToSection } from "./Header";
+import { Reveal, EASE_OUT } from "@/components/motion/Reveal";
+import { TileField } from "@/components/motion/TileField";
 
 interface HeroProps {
   className?: string;
   showViews?: boolean;
 }
 
-/** Spring-magnetic pull for buttons */
-function useMagnetic(strength = 0.3) {
-  const ref = useRef<HTMLElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 300, damping: 28 });
-  const sy = useSpring(y, { stiffness: 300, damping: 28 });
+const HEADLINE: string[][] = [
+  ["I", "make", "databases"],
+  ["feel", "effortless."],
+];
+const KEY_WORD = "effortless.";
 
-  const onMove = (e: React.MouseEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    x.set((e.clientX - r.left - r.width / 2) * strength);
-    y.set((e.clientY - r.top - r.height / 2) * strength);
-  };
-  const onLeave = () => { x.set(0); y.set(0); };
+const WORD_BASE_DELAY = 0.09; // lands right after the eyebrow line
+const WORD_STAGGER = 0.06;
+const GLYPHS = "▖▗▘▙▚▛▜▝▞▟░▒";
+const SCRAMBLE_MS = 700;
 
-  return { ref, sx, sy, onMove, onLeave };
-}
+const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
-const container = {
-  hidden: {},
-  visible: { transition: { delayChildren: 0.2, staggerChildren: 0.12 } },
+/**
+ * One-time decode: mono block glyphs settle into the real letters
+ * left → right, then the word is plain Satoshi text.
+ */
+const ScrambleWord: React.FC<{ word: string; delay: number }> = ({ word, delay }) => {
+  // Only letters scramble; trailing punctuation stays put.
+  const match = word.match(/^(.*?)([^\p{L}]*)$/u);
+  const letters = match?.[1] ?? word;
+  const tail = match?.[2] ?? "";
+
+  const [settled, setSettled] = useState(0);
+  const [glyphs, setGlyphs] = useState(() => Array.from(letters, randomGlyph));
+  const done = settled >= letters.length;
+
+  useEffect(() => {
+    let raf = 0;
+    let start = 0;
+    let lastRoll = 0;
+    const tick = (now: number) => {
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / SCRAMBLE_MS);
+      setSettled(Math.floor(t * letters.length));
+      if (now - lastRoll > 45) {
+        lastRoll = now;
+        setGlyphs(Array.from(letters, randomGlyph));
+      }
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else setSettled(letters.length);
+    };
+    const timer = window.setTimeout(() => {
+      raf = requestAnimationFrame(tick);
+    }, delay * 1000);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [letters, delay]);
+
+  if (done) return <>{word}</>;
+
+  return (
+    <span className="relative inline-block">
+      {/* Final word holds the layout so nothing shifts while decoding. */}
+      <span className="invisible">{word}</span>
+      <span className="absolute left-0 top-0 whitespace-nowrap">
+        {Array.from(letters).map((ch, i) =>
+          i < settled ? (
+            <span key={i}>{ch}</span>
+          ) : (
+            <span key={i} className="font-mono font-normal tracking-normal text-remote/80">
+              {glyphs[i]}
+            </span>
+          ),
+        )}
+        {tail}
+      </span>
+    </span>
+  );
 };
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.25, 0.1, 0.25, 1] } },
+
+const Headline: React.FC = () => {
+  const reduce = useReducedMotion();
+  const fullText = HEADLINE.map((line) => line.join(" ")).join(" ");
+
+  let wordIndex = 0;
+
+  return (
+    <h1 className="t-hero">
+      <span className="sr-only">{fullText}</span>
+      <span aria-hidden className="block">
+        {HEADLINE.map((line, li) => (
+          <span key={li} className="block">
+            {line.map((word, wi) => {
+              const delay = WORD_BASE_DELAY + wordIndex++ * WORD_STAGGER;
+              const isKey = word === KEY_WORD;
+              const sep = wi < line.length - 1 ? " " : null;
+
+              if (reduce) {
+                return (
+                  <span key={wi}>
+                    {word}
+                    {sep}
+                  </span>
+                );
+              }
+
+              return (
+                <span key={wi}>
+                  <motion.span
+                    className="inline-block will-change-[filter,transform]"
+                    initial={{ opacity: 0, filter: "blur(8px)", y: 14 }}
+                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                    transition={{ duration: 0.64, ease: EASE_OUT, delay }}
+                  >
+                    {isKey ? <ScrambleWord word={word} delay={delay} /> : word}
+                  </motion.span>
+                  {sep}
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </span>
+    </h1>
+  );
+};
+
+/** `$ npx hire yashpreet` — click to copy the email address. */
+const HireCommand: React.FC = () => {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>();
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    const email = personalInfo.email;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = email;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={`Copy email address ${personalInfo.email}`}
+      className="well press group w-full text-left hover:border-rule-strong"
+    >
+      <span aria-hidden className="text-remote/70">
+        $
+      </span>
+      <span className="min-w-0 flex-1 truncate">
+        npx hire yashpreet
+        {!copied && (
+          <span aria-hidden className="caret ml-1 hidden opacity-0 group-hover:opacity-100 sm:inline-block" />
+        )}
+      </span>
+      <span
+        aria-live="polite"
+        className={`flex shrink-0 items-center gap-1.5 text-xs transition-colors duration-150 ${
+          copied ? "text-remote" : "text-faint group-hover:text-dim"
+        }`}
+      >
+        {copied ? (
+          <>
+            <Check aria-hidden className="size-3.5" strokeWidth={1.5} />
+            copied
+          </>
+        ) : (
+          <>
+            <span className="hidden sm:inline">copy email</span>
+            <Copy aria-hidden className="size-3.5" strokeWidth={1.5} />
+          </>
+        )}
+      </span>
+    </button>
+  );
 };
 
 export const Hero: React.FC<HeroProps> = ({
   className = "",
   showViews = import.meta.env.VITE_FIREBASE_ENABLE_VIEW_COUNTER === "true",
 }) => {
-  const imageRef = useRef<HTMLDivElement>(null);
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(rawY, [-0.5, 0.5], [10, -10]), { stiffness: 260, damping: 22 });
-  const rotateY = useSpring(useTransform(rawX, [-0.5, 0.5], [-10, 10]), { stiffness: 260, damping: 22 });
+  const contentRef = useRef<HTMLDivElement>(null);
+  const primaryCtaRef = useRef<HTMLButtonElement>(null);
 
-  const learnMore = useMagnetic(0.35);
-  const github = useMagnetic(0.35);
-
-  const onImageMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!imageRef.current) return;
-    const r = imageRef.current.getBoundingClientRect();
-    rawX.set((e.clientX - r.left - r.width / 2) / r.width);
-    rawY.set((e.clientY - r.top - r.height / 2) / r.height);
-  };
-
-  const scrollToAbout = () =>
-    document.querySelector("#about")?.scrollIntoView({ behavior: "smooth" });
+  const metaLink =
+    "inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-bone";
 
   return (
     <section
       id="home"
-      className={`relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 pt-16 overflow-hidden ${className}`}
+      className={`relative overflow-hidden border-b border-rule ${className}`}
     >
-      {/* ── Animated background blobs ── */}
-      <motion.div
-        className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full bg-blue-300/25 dark:bg-blue-600/10 blur-3xl pointer-events-none"
-        animate={{ x: [0, 40, -20, 0], y: [0, -50, 25, 0], scale: [1, 1.12, 0.94, 1] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute -bottom-32 -left-32 w-[420px] h-[420px] rounded-full bg-indigo-400/20 dark:bg-indigo-500/10 blur-3xl pointer-events-none"
-        animate={{ x: [0, -30, 20, 0], y: [0, 40, -30, 0], scale: [1, 0.9, 1.1, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 3 }}
-      />
-      <motion.div
-        className="absolute top-1/3 left-1/4 w-72 h-72 rounded-full bg-violet-300/15 dark:bg-violet-500/8 blur-3xl pointer-events-none"
-        animate={{ scale: [1, 1.25, 0.88, 1], rotate: [0, 120, 240, 360] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut", delay: 6 }}
-      />
+      <TileField variant="hero" clearRefs={[contentRef]} originRef={primaryCtaRef} />
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <motion.div
-          className="text-center space-y-8"
-          variants={container}
-          initial="hidden"
-          animate="visible"
+      <div className="shell pointer-events-none relative z-10 flex justify-center pb-[24vh] pt-[11vh]">
+        <div
+          ref={contentRef}
+          className="pointer-events-auto flex w-full max-w-[40rem] flex-col items-center text-center"
         >
-          {/* Profile image — 3-D tilt */}
-          <motion.div variants={item} className="relative inline-block">
-            <motion.div
-              ref={imageRef}
-              onMouseMove={onImageMove}
-              onMouseLeave={() => { rawX.set(0); rawY.set(0); }}
-              style={{ rotateX, rotateY, transformPerspective: 800 }}
-              whileHover={{ scale: 1.07 }}
-              transition={{ scale: { type: "spring", stiffness: 280, damping: 22 } }}
-              className="relative inline-block"
-            >
-              <img
-                src={personalInfo.profileImageUrl || profileImage}
-                alt={personalInfo.name}
-                className="w-32 h-32 md:w-40 md:h-40 rounded-full mx-auto border-4 border-white dark:border-gray-700 shadow-xl object-cover"
-              />
-              {/* Orbit ring */}
-              <motion.div
-                className="absolute inset-[-10px] rounded-full border border-blue-300/40 dark:border-blue-500/30 pointer-events-none"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+          {/* (1) Status line */}
+          <Reveal index={0} className="mb-6 flex items-center gap-2.5 t-caption text-faint">
+            <span aria-hidden className="relative flex size-1.5">
+              <span className="absolute inset-0 animate-ping bg-remote opacity-60 motion-reduce:hidden" />
+              <span className="relative size-1.5 bg-remote" />
+            </span>
+            <span className="inline-flex items-center gap-[0.4em]">
+              Currently building Managed Postgres at
+              <a
+                href="https://clickhouse.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex translate-y-[0.5px] text-bone transition-colors duration-150 hover:text-remote"
               >
-                <motion.div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-blue-500" />
-              </motion.div>
-              {/* Glow on hover */}
-              <motion.div
-                className="absolute inset-0 rounded-full pointer-events-none"
-                initial={{ boxShadow: "0 0 0px 0px rgba(59,130,246,0)" }}
-                whileHover={{ boxShadow: "0 0 0px 10px rgba(59,130,246,0.15)" }}
-                transition={{ duration: 0.3 }}
-              />
-            </motion.div>
-            {showViews && (
-              <div className="absolute -bottom-2 -right-2">
-                <ViewIndicator />
-              </div>
-            )}
-          </motion.div>
+                <CompanyLogo company="ClickHouse" size={13} />
+              </a>
+            </span>
+          </Reveal>
 
-          {/* Name */}
-          <motion.h1
-            variants={item}
-            className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white"
-          >
-            {personalInfo.name}
-          </motion.h1>
+          {/* (2) Headline */}
+          <Headline />
 
-          {/* Typing title */}
-          <motion.div variants={item} className="text-xl md:text-2xl text-gray-600 dark:text-gray-300">
-            <BackForthTyping text={personalInfo.title} speed={100} pauseDuration={3000} className="font-medium" />
-          </motion.div>
+          {/* (3) Lede */}
+          <Reveal index={3} className="mt-6 max-w-[30rem]">
+            <p className="t-lede text-dim">
+              I&rsquo;m a senior software engineer at ClickHouse, shipping the console and
+              API for Managed Postgres&nbsp;&mdash; from RBAC and multicloud to
+              real-time Postgres&rarr;ClickHouse replication.
+            </p>
+          </Reveal>
 
-          {/* Bio */}
-          <motion.p variants={item} className="text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
-            {personalInfo.bio}
-          </motion.p>
-
-          {/* CTA buttons — magnetic pull */}
-          <motion.div variants={item} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <motion.button
-              ref={learnMore.ref as React.RefObject<HTMLButtonElement>}
-              onClick={scrollToAbout}
-              onMouseMove={learnMore.onMove}
-              onMouseLeave={learnMore.onLeave}
-              style={{ x: learnMore.sx, y: learnMore.sy }}
-              className="group px-8 py-3 bg-blue-600 text-white rounded-lg font-medium flex items-center space-x-2 shadow-md"
-              whileHover={{ scale: 1.06, boxShadow: "0 12px 32px -8px rgba(37,99,235,0.6)" }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+          {/* (4) CTAs */}
+          <Reveal index={4} className="mt-10 grid w-full max-w-[36rem] grid-cols-2 gap-4">
+            <button
+              ref={primaryCtaRef}
+              type="button"
+              onClick={() => scrollToSection("experience")}
+              className="btn-primary w-full"
             >
-              <span>Learn More</span>
-              <motion.span
-                animate={{ y: [0, 4, 0] }}
-                transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
-              >
-                <ArrowDown className="w-4 h-4" />
-              </motion.span>
-            </motion.button>
-
-            <motion.a
-              ref={github.ref as React.RefObject<HTMLAnchorElement>}
+              View my work
+              <ArrowDown aria-hidden className="size-4" strokeWidth={1.5} />
+            </button>
+            <a
               href={personalInfo.github}
               target="_blank"
               rel="noopener noreferrer"
-              onMouseMove={github.onMove}
-              onMouseLeave={github.onLeave}
-              style={{ x: github.sx, y: github.sy }}
-              className="group px-8 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium flex items-center space-x-2"
-              whileHover={{ scale: 1.06, boxShadow: "0 8px 24px -6px rgba(0,0,0,0.14)" }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+              className="btn-secondary w-full"
             >
-              <motion.span whileHover={{ rotate: 14 }} transition={{ duration: 0.2 }}>
-                <ExternalLink className="w-4 h-4" />
-              </motion.span>
-              <span>GitHub</span>
-            </motion.a>
-          </motion.div>
-        </motion.div>
+              <Github aria-hidden className="size-4" strokeWidth={1.5} />
+              GitHub
+            </a>
+          </Reveal>
+
+          {/* (5) Command well */}
+          <Reveal index={5} className="mt-4 w-full max-w-[36rem]">
+            <HireCommand />
+          </Reveal>
+
+          {/* (6) Meta row */}
+          <Reveal
+            index={6}
+            className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 t-caption text-faint"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin aria-hidden className="size-3.5" strokeWidth={1.5} />
+              {personalInfo.location}
+            </span>
+            {showViews && (
+              <>
+                <span aria-hidden>·</span>
+                <ViewIndicator />
+              </>
+            )}
+            <span aria-hidden>·</span>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={metaLink}
+            >
+              <Linkedin aria-hidden className="size-3.5" strokeWidth={1.5} />
+              LinkedIn
+            </a>
+            <span aria-hidden>·</span>
+            <a
+              href={personalInfo.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={metaLink}
+            >
+              <Twitter aria-hidden className="size-3.5" strokeWidth={1.5} />X
+            </a>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

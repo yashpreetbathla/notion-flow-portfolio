@@ -1,163 +1,138 @@
-import React from "react";
-import { ExternalLink, Calendar } from "lucide-react";
-import { motion } from "framer-motion";
-import { achievements } from "../data/portfolioData";
-import { AnimatedText } from "./AnimatedText";
+import { useId, useState } from "react";
+import { ArrowUpRight, Plus } from "lucide-react";
+import { Reveal } from "@/components/motion/Reveal";
+import { achievements, type Achievement } from "@/data/portfolioData";
+import { cn } from "@/lib/utils";
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.45, delay: i * 0.09, ease: "easeOut" },
-  }),
-};
+const yearOf = (a: Achievement) => a.year ?? a.event?.match(/\b(19|20)\d{2}\b/)?.[0];
 
-const renderAchievementCard = (
-  achievement: (typeof achievements)[0],
-  index: number
-) => (
-  <motion.div
-    key={achievement.id}
-    custom={index}
-    variants={cardVariants}
-    initial="hidden"
-    whileInView="visible"
-    viewport={{ once: true, margin: "-40px" }}
-    whileHover={{ y: -5, boxShadow: "0 16px 40px -8px rgba(0,0,0,0.12)" }}
-    transition={{ hover: { type: "spring", stiffness: 300, damping: 22 } }}
-    className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700 transition-shadow duration-300"
-  >
-    <div className="flex items-start space-x-4">
-      <motion.div
-        className="text-3xl"
-        whileHover={{ scale: 1.2, rotate: 8 }}
-        transition={{ type: "spring", stiffness: 400, damping: 14 }}
-      >
-        {achievement.icon}
-      </motion.div>
-      <div className="flex-1">
-        <div className="flex items-center justify-between mb-2">
-          <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {achievement.title}
-          </h4>
-          {achievement.link && (
-            <motion.a
-              href={achievement.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
-              whileHover={{ scale: 1.2, rotate: -12 }}
-              transition={{ type: "spring", stiffness: 400, damping: 14 }}
-            >
-              <ExternalLink className="w-4 h-4" />
-            </motion.a>
-          )}
-        </div>
+const kindLine = (a: Achievement) => [a.type, yearOf(a)].filter(Boolean).join(" · ");
 
-        {achievement.event && (
-          <div className="flex items-center space-x-2 mb-2">
-            <Calendar className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-            <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
-              {achievement.event}
-              {achievement.year && ` • ${achievement.year}`}
-            </span>
-          </div>
-        )}
+/** Drop a trailing year from the event name when it's already shown in the kind line. */
+const eventName = (a: Achievement) => a.event?.replace(/\s+(19|20)\d{2}$/, "");
 
-        <p className="text-gray-600 dark:text-gray-300 mb-3">
-          {achievement.description}
-        </p>
+const linkLabel = (a: Achievement) =>
+  a.link && /youtube\.com|youtu\.be|vimeo/.test(a.link) ? "Watch" : "Event";
 
-        {achievement.details && (
-          <p className="text-sm text-gray-500 dark:text-gray-400 italic">
-            {achievement.details}
-          </p>
-        )}
-      </div>
-    </div>
-  </motion.div>
-);
-
-export const Achievements: React.FC = () => {
-  const talks = achievements.filter((a) => a.type === "talk");
-  const awards = achievements.filter((a) => a.type === "award");
-  const competitions = achievements.filter((a) => a.type === "competition");
+function Row({
+  item,
+  open,
+  onToggle,
+  last,
+  index,
+}: {
+  item: Achievement;
+  open: boolean;
+  onToggle: () => void;
+  last: boolean;
+  index: number;
+}) {
+  const uid = useId();
+  const btnId = `${uid}-btn`;
+  const panelId = `${uid}-panel`;
 
   return (
-    <section id="achievements" className="py-20 bg-gray-50 dark:bg-gray-800">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <AnimatedText
-            text="Achievements & Talks"
-            as="h2"
-            className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 justify-center"
+    <Reveal
+      as="li"
+      index={index}
+      className={cn("relative border-t border-rule", last && "border-b")}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-y-0 -left-px w-[2px] bg-remote transition-opacity duration-200 ease-out",
+          open ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <h3>
+        <button
+          id={btnId}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={onToggle}
+          className="group flex w-full items-start gap-4 pb-9 pl-5 pr-1 pt-6 text-left sm:gap-6 sm:pb-10 sm:pl-6 sm:pt-7"
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-6">
+            <span className="t-label w-28 shrink-0">{kindLine(item)}</span>
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="t-h4 text-bone">{item.title}</span>
+              {item.event && <span className="t-small text-dim">{eventName(item)}</span>}
+            </span>
+          </span>
+          <Plus
+            size={18}
+            aria-hidden
+            className={cn(
+              "mt-1 shrink-0 transition-[rotate,color] duration-200 ease-out",
+              open ? "rotate-45 text-remote" : "text-faint group-hover:text-bone",
+            )}
           />
-          <motion.p
-            className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+        </button>
+      </h3>
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={btnId}
+        aria-hidden={!open}
+        className="grid-rows-anim -mt-3"
+        style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+      >
+        <div className="overflow-hidden">
+          <div
+            className={cn(
+              "flex flex-col gap-4 pb-7 pl-5 pr-10 transition-opacity duration-300 ease-out sm:pl-[10rem]",
+              open ? "opacity-100" : "opacity-0",
+            )}
           >
-            Sharing knowledge through speaking engagements, recognition for
-            technical excellence, and competitive programming achievements.
-          </motion.p>
+            <p className="t-small max-w-[38rem] text-dim">{item.description}</p>
+            {item.details && item.details !== item.description && (
+              <p className="t-small max-w-[38rem] text-faint">{item.details}</p>
+            )}
+            {item.link && (
+              <a
+                href={item.link}
+                target="_blank"
+                rel="noreferrer"
+                tabIndex={open ? undefined : -1}
+                className="link t-small inline-flex w-fit items-center gap-1"
+              >
+                {linkLabel(item)}
+                <ArrowUpRight size={14} aria-hidden className="text-faint" />
+              </a>
+            )}
+          </div>
         </div>
+      </div>
+    </Reveal>
+  );
+}
 
-        <div className="space-y-12">
-          {talks.length > 0 && (
-            <div>
-              <motion.h3
-                className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-              >
-                <span className="mr-3">🎤</span>Speaking Engagements
-              </motion.h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                {talks.map((a, i) => renderAchievementCard(a, i))}
-              </div>
-            </div>
-          )}
+export function Achievements() {
+  const [openId, setOpenId] = useState<string | null>(achievements[0]?.id ?? null);
 
-          {awards.length > 0 && (
-            <div>
-              <motion.h3
-                className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-              >
-                <span className="mr-3">🏆</span>Awards & Recognition
-              </motion.h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                {awards.map((a, i) => renderAchievementCard(a, i))}
-              </div>
-            </div>
-          )}
-
-          {competitions.length > 0 && (
-            <div>
-              <motion.h3
-                className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-              >
-                <span className="mr-3">🧠</span>Competitive Programming
-              </motion.h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                {competitions.map((a, i) => renderAchievementCard(a, i))}
-              </div>
-            </div>
-          )}
-        </div>
+  return (
+    <section id="achievements" className="section shell" aria-labelledby="achievements-title">
+      <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <Reveal>
+          <p className="t-label mb-4">talks · awards</p>
+          <h2 id="achievements-title" className="t-h2 lg:sticky lg:top-28">
+            Talks &amp; recognition.
+          </h2>
+        </Reveal>
+        <ul>
+          {achievements.map((a, i) => (
+            <Row
+              key={a.id}
+              item={a}
+              index={i}
+              open={openId === a.id}
+              last={i === achievements.length - 1}
+              onToggle={() => setOpenId((cur) => (cur === a.id ? null : a.id))}
+            />
+          ))}
+        </ul>
       </div>
     </section>
   );
-};
+}

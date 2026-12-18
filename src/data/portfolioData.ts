@@ -43,21 +43,35 @@ export interface PersonalInfo {
   email: string;
   linkedin: string;
   github: string;
+  twitter: string;
   profileImageUrl: string | null;
 }
 
 export const personalInfo: PersonalInfo = {
   name: "Yashpreet Bathla",
-  title: "Senior Software Engineer",
+  title: "Senior Software Engineer at ClickHouse",
   bio: "Passionate Software Engineer with a knack for building blazing-fast, beautiful, and scalable user interfaces. I specialize in React, TypeScript, and modern UI architecture. I love clean code, scalable design systems, and driving meaningful product decisions.",
   location: "Bangalore, India",
   email: "yashpreetbathla@gmail.com",
   linkedin: "https://www.linkedin.com/in/yashpreetbathla/",
   github: "https://github.com/yashpreetbathla",
+  twitter: "https://x.com/yashpreetOnX",
   profileImageUrl: null,
 };
 
 export const achievements: Achievement[] = [
+  {
+    id: "5",
+    title: "React Advanced London Speaker",
+    description:
+      "Spoke at React Advanced London, GitNation's flagship React conference in London.",
+    type: "talk",
+    event: "React Advanced London · GitNation",
+    link: "https://reactadvanced.com/",
+    details:
+      "Shared lessons from building production React UIs with the GitNation community in London.",
+    icon: "🎤",
+  },
   {
     id: "1",
     title: "React Nexus Speaker",
@@ -159,73 +173,15 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    id: "1",
-    title: "CodEngine - Interactive Online Judge",
+    id: "9",
+    title: "Cypress MCP",
     description:
-      "A modern online judge platform leveraging the CodeChef API to provide a seamless and interactive coding experience with responsive UI and syntax-highlighted code editor.",
-    technologies: ["React", "JavaScript", "CodeChef API", "CSS3", "HTML5"],
-    imageUrl:
-      "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&h=400&fit=crop",
-    githubUrl: "https://github.com/yashpreetbathla/CodEngine/tree/master",
+      "An open-source Model Context Protocol server that turns Cypress into AI-usable tools — Claude, Cursor or VS Code can run tests and get structured pass/fail results, read and write specs from natural language, snapshot pages via the ARIA accessibility tree, and drive a browser.",
+    technologies: ["TypeScript", "MCP", "Cypress", "Playwright", "Vitest"],
+    imageUrl: "",
+    githubUrl: "https://github.com/yashpreetbathla/cypress-mcp",
     featured: true,
-  },
-  {
-    id: "2",
-    title: "SplitUp Web – Expense Management App",
-    description:
-      "A full-featured expense tracking and bill-splitting app built with React and Redux Toolkit for friends, roommates, or group travelers with real-time summaries.",
-    technologies: [
-      "React",
-      "Redux Toolkit",
-      "TailwindCSS",
-      "DaisyUI",
-      "JavaScript",
-    ],
-    imageUrl:
-      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=400&fit=crop",
-    githubUrl: "https://github.com/yashpreetbathla/splitUp-web",
-    featured: true,
-  },
-  {
-    id: "3",
-    title: "SplitUp Backend",
-    description:
-      "The backend logic that powers the SplitUp Web App with robust APIs, JWT-based authentication, and real-time balance updates with clean RESTful APIs.",
-    technologies: ["Node.js", "Express.js", "MongoDB", "JWT", "REST APIs"],
-    imageUrl:
-      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&h=400&fit=crop",
-    githubUrl: "https://github.com/yashpreetbathla/splitup",
-    featured: false,
-  },
-  {
-    id: "4",
-    title: "DevTinder – Developer Networking App",
-    description:
-      "A real-time networking platform for developers to connect and collaborate based on interests and skills – inspired by Tinder with Socket.IO integration.",
-    technologies: ["Node.js", "Socket.IO", "MongoDB", "Express.js", "JWT"],
-    imageUrl:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&h=400&fit=crop",
-    githubUrl: "https://github.com/yashpreetbathla/devTinder",
-    featured: false,
-  },
-  {
-    id: "5",
-    title: "DevTinder Web",
-    description:
-      "The frontend for DevTinder providing a sleek, interactive interface to explore and connect with developers with Tinder-style swiping and real-time messaging.",
-    technologies: [
-      "React",
-      "DaisyUI",
-      "TailwindCSS",
-      "Socket.IO",
-      "TypeScript",
-    ],
-    imageUrl:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop",
-    githubUrl: "https://github.com/yashpreetbathla/devTinder-web",
-    featured: true,
-  },
-];
+  },];
 
 export const skills: Skill[] = [
   {
@@ -269,10 +225,35 @@ export const skills: Skill[] = [
 
 export const experiences: Experience[] = [
   {
+    id: "0",
+    company: "ClickHouse",
+    position: "Senior Software Engineer · Managed Postgres",
+    duration: "Apr 2026 - Present",
+    description: [
+      "If you've clicked something in the Managed Postgres console or called its OpenAPI, there's a good chance I helped build it — obsessed with making a database feel effortless: fast to start, safe to run, easy to watch, and one click from analytics.",
+      "RBAC: fine-grained access across the console and the API.",
+      "WalShadow: real-time Postgres → ClickHouse replication.",
+      "Multicloud: Managed Postgres on AWS and GCP.",
+      "Observability: monitoring, Query Insights, logs and live data-flow views.",
+      "Onboarding: sample data and guided setup, from signup to first query.",
+      "Integrations: Vercel, plus audit logs, deletion protection and admin tooling.",
+      "Next up: Postgres that branches like Git.",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
+      "PostgreSQL",
+      "ClickHouse",
+      "OpenAPI",
+      "AWS",
+      "GCP",
+    ],
+  },
+  {
     id: "1",
     company: "Tessell",
     position: "Senior Member of Technical Staff",
-    duration: "Apr 2023 - Present",
+    duration: "Apr 2023 - Mar 2026",
     description: [
       "Led end-to-end frontend initiatives, guiding teams to deliver scalable, high-performance UI systems while mentoring engineers and driving technical growth through design and code reviews.",
       "Built Tessell's config-driven demo platform from scratch, simulating real database workflows and auto-syncing with main product features; reduced demo infra cost $40,000 → $1/month and enabled deterministic, glitch-free demos for customers, Sales, Marketing, and Leadership.",
