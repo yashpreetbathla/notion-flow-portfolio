@@ -253,6 +253,8 @@ export const experiences: Experience[] = [
     technologies: [
       "React",
       "TypeScript",
+      "Node.js",
+      "Go",
       "PostgreSQL",
       "ClickHouse",
       "OpenAPI",
