@@ -1,11 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yashpreet Bathla</title>
     <meta name="description" content="Yashpreet Bathla — senior software engineer building Managed Postgres at ClickHouse." />
     <meta name="theme-color" content="#000000" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="./src/assets/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./src/assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://api.fontshare.com" />

@@ -8,6 +8,8 @@ export type TileFieldProps = {
   clearRefs?: React.RefObject<HTMLElement | null>[];
   /** optional element the intro ripple starts from (e.g. the primary CTA); defaults to container centre-bottom */
   originRef?: React.RefObject<HTMLElement | null>;
+  /** play the load-in ripple (default true); false shows the field already settled */
+  intro?: boolean;
   className?: string;
 };
 
@@ -156,7 +158,7 @@ function pickShape(f: Field, i: number, rnd: number) {
 /* component                                                            */
 /* ------------------------------------------------------------------ */
 
-export function TileField({ variant = "hero", clearRefs, originRef, className }: TileFieldProps) {
+export function TileField({ variant = "hero", clearRefs, originRef, intro = true, className }: TileFieldProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // keep latest refs without re-running the effect when the parent passes a fresh array
@@ -319,7 +321,7 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
           pickShape(f, i, hash(c, r, 2));
           for (let k = 0; k < 4; k++) f.rad[i * 4 + k] = f.base[i * 4 + k];
 
-          if (introDone || reduced) {
+          if (introDone || reduced || !intro) {
             f.start[i] = -100;
           } else {
             const s = Math.hypot(x - ox0, y - oy0) / INTRO_SPEED;
@@ -339,7 +341,7 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
         }
       }
       field = f;
-      if (!introDone && !reduced) {
+      if (!introDone && !reduced && intro) {
         introEnd = maxStart + 1 / INTRO_RATE;
         if (!prev) {
           time = 0;
@@ -696,7 +698,7 @@ export function TileField({ variant = "hero", clearRefs, originRef, className }:
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [variant]);
+  }, [variant, intro]);
 
   return (
     <div ref={containerRef} className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden>

@@ -1,17 +1,9 @@
 import React from "react";
-import { Github, Linkedin, Mail, Twitter, type LucideIcon } from "lucide-react";
 import { personalInfo, projects } from "../data/portfolioData";
 import { Wordmark, scrollToSection } from "./Header";
 import { Reveal } from "@/components/motion/Reveal";
 
 type FooterLink = { label: string; href: string; section?: string };
-
-const socials: { Icon: LucideIcon; label: string; href: string }[] = [
-  { Icon: Github, label: "GitHub", href: personalInfo.github },
-  { Icon: Linkedin, label: "LinkedIn", href: personalInfo.linkedin },
-  { Icon: Twitter, label: "X (Twitter)", href: personalInfo.twitter },
-  { Icon: Mail, label: "Email", href: `mailto:${personalInfo.email}` },
-];
 
 const shortTitle = (title: string) => title.split(/\s[–-]\s/)[0];
 
@@ -70,26 +62,10 @@ export const Footer: React.FC = () => {
               <Wordmark />
             </a>
             <p className="t-small text-faint">
-              Building Managed Postgres at ClickHouse, from {personalInfo.location.split(",")[0]}.
+              Building Managed Postgres at ClickHouse.
             </p>
           </div>
 
-          <ul className="flex gap-2">
-            {socials.map(({ Icon, label, href }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  target={isExternal(href) ? "_blank" : undefined}
-                  rel={isExternal(href) ? "noopener noreferrer" : undefined}
-                  className="press grid size-8 place-items-center border border-rule text-dim hover:border-faint hover:text-bone"
-                >
-                  <Icon aria-hidden className="size-4" strokeWidth={1.5} />
-                </a>
-              </li>
-            ))}
-          </ul>
         </Reveal>
 
         {/* Link columns */}

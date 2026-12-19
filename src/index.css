@@ -9,15 +9,17 @@
   :root {
     color-scheme: dark;
 
-    --ground: #000000;
-    --well: #181816;
-    --panel: #1f201c;
-    --rule: #30312b;
-    --rule-strong: #46463e;
-    --bone: #f0f1e9;
-    --dim: #a0a196;
-    --faint: #88897f;
-    --remote: #fbffc9;
+    /* colour tokens are RGB channels so Tailwind alpha modifiers keep working */
+    --ground: 0 0 0;
+    --well: 24 24 22;
+    --panel: 31 32 28;
+    --rule: 48 49 43;
+    --rule-strong: 70 70 62;
+    --bone: 240 241 233;
+    --dim: 160 161 150;
+    --faint: 136 137 127;
+    --remote: 251 255 201;
+    --on-remote: 0 0 0;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
     /* shadcn variables (toasts etc.) mapped onto the same palette */
@@ -43,12 +45,51 @@
     --radius: 0rem;
   }
 
+  /* Light theme: follows the system unless the visitor picks one (see ThemeToggle) */
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    --ground: 250 250 246;
+    --well: 240 240 233;
+    --panel: 233 233 224;
+    --rule: 221 221 210;
+    --rule-strong: 190 190 177;
+    --bone: 20 20 15;
+    --dim: 72 72 63;
+    --faint: 100 100 90;
+    --remote: 77 83 0;
+    --on-remote: 250 250 246;
+
+    --background: 60 33% 97%;
+    --foreground: 60 14% 7%;
+    --card: 60 33% 97%;
+    --card-foreground: 60 14% 7%;
+    --popover: 60 20% 94%;
+    --popover-foreground: 60 14% 7%;
+    --primary: 64 100% 16%;
+    --primary-foreground: 60 33% 97%;
+    --secondary: 60 14% 92%;
+    --secondary-foreground: 60 14% 7%;
+    --muted: 60 14% 92%;
+    --muted-foreground: 60 5% 38%;
+    --accent: 60 14% 92%;
+    --accent-foreground: 60 14% 7%;
+    --border: 60 10% 85%;
+    --input: 60 10% 85%;
+    --ring: 64 100% 16%;
+  }
+
+  /* Canvas art is drawn for the dark theme; invert it rather than maintain a second palette */
+  :root[data-theme="light"] canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
   * {
     @apply border-border;
   }
 
   html {
-    background: var(--ground);
+    background: rgb(var(--ground));
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -73,12 +114,12 @@
   }
 
   ::selection {
-    background: var(--remote);
-    color: #000;
+    background: rgb(var(--remote));
+    color: rgb(var(--on-remote));
   }
 
   :focus-visible {
-    outline: 1px solid var(--remote);
+    outline: 1px solid rgb(var(--remote));
     outline-offset: 2px;
   }
 }
@@ -159,7 +200,8 @@
     font-size: 0.9375rem;
   }
   .btn-primary {
-    @apply btn bg-remote text-ground hover:opacity-90;
+    @apply btn bg-remote hover:opacity-90;
+    color: rgb(var(--on-remote));
   }
   .btn-secondary {
     @apply btn border border-rule-strong text-dim hover:border-faint hover:text-bone;
@@ -215,7 +257,7 @@
     width: 0.6em;
     height: 1.1em;
     transform: translateY(0.2em);
-    background: rgb(240 241 233 / 0.8);
+    background: rgb(var(--bone) / 0.8);
     animation: term-blink 1s steps(1) infinite;
   }
 

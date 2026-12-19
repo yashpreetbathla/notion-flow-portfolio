@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { animate, useInView, useReducedMotion } from "framer-motion";
-import { achievements, experiences, personalInfo, skills } from "@/data/portfolioData";
+import { achievements, experiences, personalInfo } from "@/data/portfolioData";
 import { EASE_OUT, Reveal } from "@/components/motion/Reveal";
 
 /* ------------------------------------------------------------------ */
@@ -81,10 +81,10 @@ const STATS: { node: ReactNode; label: string }[] = [
   {
     node: (
       <>
-        <span className="text-faint">$40k → </span>$<CountUp from={40000} to={1} />
+        &minus;<CountUp from={0} to={99.99} format={(n) => n.toFixed(2)} />%
       </>
     ),
-    label: "monthly demo infra, rebuilt",
+    label: "demo infra cost, $40k → $1 a month",
   },
 ];
 
@@ -109,9 +109,14 @@ export const About = () => {
             <p className="t-lede max-w-[40rem] text-dim">
               Currently a <span className="text-bone">{now.position.split("·")[0].trim()}</span> at{" "}
               <span className="text-bone">{now.company}</span>, building{" "}
-              {now.position.split("·")[1]?.trim() ?? "product"} — from {personalInfo.location}.
+              {now.position.split("·")[1]?.trim() ?? "product"}.
             </p>
           )}
+          <p className="t-lede max-w-[40rem] text-dim">
+            I do my best work as part of a team: reviewing PRs, mentoring engineers, writing down
+            the patterns we agree on, and picking up the bugs nobody owns. My teammates at
+            Yugabyte gave me their &ldquo;Social Geek&rdquo; award for it.
+          </p>
         </Reveal>
       </div>
 
@@ -125,26 +130,6 @@ export const About = () => {
         ))}
       </div>
 
-      {/* Skills */}
-      <div className="hairline mt-10 sm:grid-cols-2 lg:grid-cols-4">
-        {skills.map((group, i) => (
-          <Reveal key={group.category} index={i} className="group p-8">
-            <h3 className="t-label mb-5 font-normal text-faint">{group.category.toLowerCase()}</h3>
-            <ul className="space-y-2.5">
-              {group.items.map((item, j) => (
-                <li key={item} className="flex items-center gap-3 text-sm text-bone">
-                  <span
-                    aria-hidden
-                    className="size-1 shrink-0 bg-rule-strong transition-colors duration-200 ease-out group-hover:bg-remote"
-                    style={{ transitionDelay: `${j * 30}ms` }}
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        ))}
-      </div>
     </section>
   );
 };

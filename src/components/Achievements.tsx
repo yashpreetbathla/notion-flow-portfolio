@@ -12,7 +12,7 @@ const kindLine = (a: Achievement) => [a.type, yearOf(a)].filter(Boolean).join(" 
 const eventName = (a: Achievement) => a.event?.replace(/\s+(19|20)\d{2}$/, "");
 
 const linkLabel = (a: Achievement) =>
-  a.link && /youtube\.com|youtu\.be|vimeo/.test(a.link) ? "Watch" : "Event";
+  a.link && /youtube\.com|youtu\.be|vimeo|gitnation\.com\/contents/.test(a.link) ? "Watch" : "Event";
 
 function Row({
   item,

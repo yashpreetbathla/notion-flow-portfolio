@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./ThemeToggle";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
@@ -154,6 +155,7 @@ export const Header: React.FC = () => {
 
           {/* Right — CTA + mobile toggle */}
           <div className="col-start-3 flex items-center justify-end gap-2">
+            <ThemeToggle />
             <a
               href={mailto}
               className="btn-primary hidden h-9 px-4 text-[0.8125rem] sm:inline-flex"

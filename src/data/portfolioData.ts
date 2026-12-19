@@ -64,12 +64,12 @@ export const achievements: Achievement[] = [
     id: "5",
     title: "React Advanced London Speaker",
     description:
-      "Spoke at React Advanced London, GitNation's flagship React conference in London.",
+      "Spoke at React Advanced London on \"Stop Testing the DOM: AI & Accessibility for Resilient React Test Automation\".",
     type: "talk",
     event: "React Advanced London · GitNation",
-    link: "https://reactadvanced.com/",
+    link: "https://gitnation.com/contents/stop-testing-the-dom-ai-accessibility-for-resilient-react-test-automation",
     details:
-      "Shared lessons from building production React UIs with the GitNation community in London.",
+      "Showed how driving tests from the accessibility tree, with AI help, keeps React test automation resilient instead of tied to the DOM.",
     icon: "🎤",
   },
   {
@@ -291,7 +291,6 @@ export const experiences: Experience[] = [
     description: [
       "Implemented Role-based access control across YBM Cloud UI",
       "Developed an intuitive promo-code engine integrated with the CMS and frontend",
-      "Enhanced user experience through modern React patterns and TypeScript",
     ],
     technologies: ["React", "TypeScript", "GraphQL", "REST APIs"],
   },

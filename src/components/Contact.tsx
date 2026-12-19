@@ -103,7 +103,7 @@ export function Contact() {
 
           <Reveal index={5}>
             <ul className="t-caption mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-faint">
-              {extLinks.map((l) => (
+              {extLinks.map((l, i) => (
                 <li key={l.label} className="flex items-center gap-3">
                   <a
                     href={l.href}
@@ -114,10 +114,9 @@ export function Contact() {
                     {l.label}
                     <ArrowUpRight size={12} aria-hidden />
                   </a>
-                  <span aria-hidden>·</span>
+                  {i < extLinks.length - 1 && <span aria-hidden>·</span>}
                 </li>
               ))}
-              <li>{personalInfo.location}</li>
             </ul>
           </Reveal>
         </div>

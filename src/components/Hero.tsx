@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CompanyLogo } from "@/components/CompanyLogo";
-import { ArrowDown, Check, Copy, Github, Linkedin, MapPin, Twitter } from "lucide-react";
+import { ArrowDown, Check, Copy, Github, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { personalInfo } from "../data/portfolioData";
 import { ViewIndicator } from "./ViewIndicator";
@@ -213,7 +213,7 @@ export const Hero: React.FC<HeroProps> = ({
       id="home"
       className={`relative overflow-hidden border-b border-rule ${className}`}
     >
-      <TileField variant="hero" clearRefs={[contentRef]} originRef={primaryCtaRef} />
+      <TileField variant="hero" clearRefs={[contentRef]} originRef={primaryCtaRef} intro={false} />
 
       <div className="shell pointer-events-none relative z-10 flex justify-center pb-[24vh] pt-[11vh]">
         <div
@@ -300,7 +300,6 @@ export const Hero: React.FC<HeroProps> = ({
               rel="noopener noreferrer"
               className={metaLink}
             >
-              <Linkedin aria-hidden className="size-3.5" strokeWidth={1.5} />
               LinkedIn
             </a>
             <span aria-hidden>·</span>
@@ -310,7 +309,7 @@ export const Hero: React.FC<HeroProps> = ({
               rel="noopener noreferrer"
               className={metaLink}
             >
-              <Twitter aria-hidden className="size-3.5" strokeWidth={1.5} />X
+              X
             </a>
           </Reveal>
         </div>

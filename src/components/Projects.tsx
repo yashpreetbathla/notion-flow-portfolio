@@ -15,8 +15,8 @@ const shortTitle = (t: string) => t.split(/\s[–-]\s/)[0].trim();
 function single(p: Project | undefined): CellProject | null {
   if (!p) return null;
   const links = [
-    p.liveUrl && { label: /npmjs/.test(p.liveUrl) ? "npm" : "Live", href: p.liveUrl },
-    p.githubUrl && { label: "Source", href: p.githubUrl },
+    p.liveUrl && { label: /npmjs/.test(p.liveUrl) ? "Install from npm" : "Try it live", href: p.liveUrl },
+    p.githubUrl && { label: "View source", href: p.githubUrl },
   ].filter(Boolean) as CellProject["links"];
   return {
     key: p.id,
