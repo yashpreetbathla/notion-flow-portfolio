@@ -77,7 +77,7 @@ export function Contact() {
           </Reveal>
           <Reveal index={2}>
             <p className="t-lede mt-6 max-w-[30rem] text-dim">
-              Open to interesting frontend problems, collaborations, and talks. My inbox is the
+              Open to interesting frontend and backend problems, collaborations, and talks. My inbox is the
               fastest way to reach me — I usually reply within a day or two.
             </p>
           </Reveal>
