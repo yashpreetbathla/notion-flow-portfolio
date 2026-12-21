@@ -15,13 +15,7 @@ const App = () => (
       <ScrollProgress />
       <Toaster />
       <Sonner />
-      <BrowserRouter
-        basename={
-          process.env.NODE_ENV === "development"
-            ? "/"
-            : "/notion-flow-portfolio"
-        }
-      >
+      <BrowserRouter basename="/">
         <Routes>
           <Route path="/" element={<Index />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
