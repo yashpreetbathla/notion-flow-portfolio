@@ -1,6 +1,6 @@
 # Yashpreet Bathla — Portfolio
 
-My personal portfolio built with React, TypeScript, and Tailwind CSS. Live at [yashpreetbathla.github.io/notion-flow-portfolio](https://yashpreetbathla.github.io/notion-flow-portfolio/).
+My personal portfolio built with React, TypeScript, and Tailwind CSS. Live at [yashpreetbathla.com](https://yashpreetbathla.com/).
 
 ## 🚀 Featured Projects
 

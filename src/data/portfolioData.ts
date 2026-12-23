@@ -127,10 +127,10 @@ export const projects: Project[] = [
     id: "10",
     title: "PG X-Ray",
     description:
-      "See what every SQL statement does inside Postgres. A real Postgres compiled to WebAssembly runs in your browser, and an animated guided tour shows the 8 KB heap page, each tuple's xmin/xmax, HOT chains, btree entries, the visibility map and the exact WAL records every statement writes. No server, no install.",
+      "See what really happens when you save a row in Postgres. Follow it from memory to disk one step at a time, then pull the plug and see what survives. The journeys are recorded from a PostgreSQL I patched to report each step. There's also a full lab, with a real Postgres running in your browser.",
     technologies: ["PostgreSQL", "PGlite (WASM)", "React", "TypeScript", "Framer Motion"],
     imageUrl: "",
-    liveUrl: "https://yashpreetbathla.github.io/pg-xray/",
+    liveUrl: "https://pg-xray.yashpreetbathla.com/",
     githubUrl: "https://github.com/yashpreetbathla/pg-xray",
     featured: true,
   },
